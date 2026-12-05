@@ -21,7 +21,7 @@
 | D9 | xpub / descriptor | Analisi attiva **solo** tramite nodo del progetto o server dell'utente, mai tramite terzi; dichiarato nell'app. Lista di indirizzi incollati consentita anche con mempool.space, con avviso. | — |
 | D10 | Accesso al nodo | Pubblico: solo Cloudflare Tunnel (anche per le prove). Amministrazione: solo Tailscale. | — |
 | D5 | Licenza | MIT. | — |
-| D6 | Hosting | Cloudflare Pages (gratuito) con CSP e header di sicurezza in `public/_headers`. Dominio personalizzato più avanti. | [0004](adr/0004-hosting-security-headers.md) |
+| D6 | Hosting | Cloudflare Pages (gratuito) all'inizio; passaggio al VPS del titolare dietro Cloudflare nella release 1.1, a lavori completati. Dettagli iniziali: Cloudflare Pages con CSP e header di sicurezza in `public/_headers`. Dominio personalizzato più avanti. | [0004](adr/0004-hosting-security-headers.md) |
 | D7 | Donazioni | Pagina pronta, legge indirizzo e beneficiario **solo** da variabili d'ambiente del titolare; nascosta finché i dati mancano o non sono validi. Nessun indirizzo inventato. | [docs/DONATIONS.md](DONATIONS.md) |
 | D8 | Regole di classificazione | Matrice versionata (`RULES_VERSION`), "meglio parziale che sbagliato". | [0003](adr/0003-classification-rules.md), [matrice](CLASSIFICATION_MATRIX.md) |
 
@@ -76,6 +76,7 @@ Ogni release: branch dedicato, PR con test, aggiornamento di `CLASSIFICATION_MAT
 | 0.7 | Guida educativa completa | — |
 | 0.8 | Esposizione temporanea (mempool) | come 0.3 |
 | 1.0 | Governance e audit | — |
+| 1.1 | Sito spostato sul VPS del titolare, dietro Cloudflare | — |
 
 ### Release 0.1 — MVP indirizzo singolo (PR 1)
 - Validazione input (mainnet, bech32/bech32m, base58), rifiuto di seed/WIF/xprv; xpub e descriptor non accettati, con spiegazione della regola di privacy, e campo svuotato.
@@ -150,6 +151,15 @@ Obiettivo: usare hardware già disponibile invece di un VPS grande, senza mai es
 
 ### Release 1.0 — Governance e audit
 - Processo di review per modifiche alle regole (due revisori), release versionate e firmate, `CHANGELOG.md`, audit indipendente prima di promuovere lo strumento come riferimento.
+
+### Release 1.1 — Sito sul VPS del titolare, dietro Cloudflare
+Decisione del titolare (5 dicembre 2026): si parte con Cloudflare Pages perché è più veloce; **dopo aver completato tutte le release precedenti** il sito passa sul VPS del titolare, sempre dietro Cloudflare.
+**Lavorazioni**
+1. Server web sul VPS che serve la build statica (`dist/`), con gli stessi header di sicurezza di `public/_headers` riportati nella configurazione del server.
+2. Cloudflare davanti al VPS (proxy o Tunnel): l'IP del VPS non deve essere pubblico; il firewall accetta traffico web solo da Cloudflare.
+3. Isolamento dagli altri servizi già presenti sul VPS (utente dedicato o container, nessun accesso ai loro dati).
+4. Deploy automatico da GitHub (build in CI, copia dei file), con possibilità di tornare a Cloudflare Pages in pochi minuti.
+**Dipendenze:** release 1.0. **Accettazione:** stessi header e stessi test E2E di Cloudflare Pages; scansione esterna conferma che l'IP del VPS non è esposto; prova di ritorno a Pages riuscita.
 
 ### Backlog (non pianificato)
 - Testnet4/signet; dashboard aggregata anonima opt-in; script complessi (miniscript); secondo nodo o VPS di riserva se il nodo di casa non garantisce continuità; aggiornamento regole quando un BIP post-quantum avanzerà di stato.
