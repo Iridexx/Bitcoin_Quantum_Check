@@ -15,7 +15,7 @@
 |---|------|-----------|-----|
 | D1 | Sorgente dati beta | App **solo browser** che chiama l'API pubblica **mempool.space (Esplora)**. Nessun backend nostro. Tutto passa da un'interfaccia `ChainDataSource` per poter passare poi a **backend proprio + provider** e infine a **nodo Bitcoin Core proprio** senza riscrivere il motore. | [0002](adr/0002-data-source-adapter.md) |
 | D2 | Stack | TypeScript, Vite + React. Motore in `src/core`: TS puro, senza DOM e senza API Node, riutilizzabile su backend. `bitcoinjs-lib` 7 per il parsing; nessuna primitiva crittografica scritta a mano. | [0001](adr/0001-stack.md) |
-| D3 | Workflow | Repository pubblico `Iridexx/btc-quantum-check`, branch + Pull Request, CI GitHub Actions (typecheck, test, build). | — |
+| D3 | Workflow | Repository pubblico `Iridexx/Bitcoin_Quantum_Check`, branch + Pull Request, CI GitHub Actions (typecheck, test, build). | — |
 | D4 | Perimetro MVP | Indirizzo singolo (o chiave pubblica per P2PK), stati per UTXO con evidenze txid/vin/vout, IT/EN, export JSON, guida breve. | — |
 | D5 | Licenza | MIT. | — |
 | D6 | Hosting | Cloudflare Pages (gratuito) con CSP e header di sicurezza in `public/_headers`. Dominio personalizzato più avanti. | [0004](adr/0004-hosting-security-headers.md) |

@@ -7,7 +7,7 @@ import type { AnalysisResult } from '../model.js';
 export function toJsonReport(result: AnalysisResult): string {
   return JSON.stringify(
     {
-      $schema: 'https://github.com/Iridexx/btc-quantum-check/blob/main/docs/REPORT_SCHEMA.md',
+      $schema: 'https://github.com/Iridexx/Bitcoin_Quantum_Check/blob/main/docs/REPORT_SCHEMA.md',
       tool: 'BTC Quantum Check',
       disclaimer:
         'Public-key visibility is an exposure indicator, not proof that a private key has been recovered. ' +

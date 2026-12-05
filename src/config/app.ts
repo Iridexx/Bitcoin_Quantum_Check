@@ -8,5 +8,5 @@ export const appConfig = {
   esploraApiUrl: (env.VITE_ESPLORA_API_URL as string | undefined) || 'https://mempool.space/api',
   explorerUrl: (env.VITE_EXPLORER_URL as string | undefined) || 'https://mempool.space',
   providerName: (env.VITE_PROVIDER_NAME as string | undefined) || 'mempool.space',
-  repoUrl: (env.VITE_REPO_URL as string | undefined) || 'https://github.com/Iridexx/btc-quantum-check',
+  repoUrl: (env.VITE_REPO_URL as string | undefined) || 'https://github.com/Iridexx/Bitcoin_Quantum_Check',
 };
