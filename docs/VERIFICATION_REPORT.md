@@ -1,6 +1,6 @@
 # Classification verification report — 2026-12-05 (rules 2026-12-05.1)
 
-Command: `npm test` → **5 files, 42 tests, all passing** (Node 22, Vitest 5.1).
+Command: `npm test` → **6 files, 46 tests, all passing** (Node 22, Vitest 5.1).
 
 Real mainnet data: 13 transactions in `tests/fixtures/mainnet/txs.json`, fetched from mempool.space and verified by the test suite against their txid (double SHA-256). Block heights are informational.
 
@@ -21,4 +21,6 @@ Synthetic (clearly labeled, no private keys): legacy P2SH multisig (spent/never/
 
 Also verified: input parsing (all types, testnet, mixed case, bad checksum, secrets, xpub, descriptors), Esplora adapter (pagination, page cap → incomplete, 429 retry, malformed data rejected), no `console.*`/analytics in `src`, core does not import UI.
 
-Manual end-to-end check (headless Chrome against a local Esplora mock serving the real fixtures): analysis of `1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3` renders "Esposizione persistente rilevata" with evidence; language switch works; a seed phrase is refused and the field is cleared; no console errors.
+Manual end-to-end check (headless Chrome against a local Esplora mock serving the real fixtures): analysis of `1Q2TWHE3GMdB6BZKafqwxXtWAWgFt5Jvm3` renders "Esposizione persistente rilevata" with evidence; language switch works; a seed phrase is refused and the field is cleared; an xpub is refused with the privacy explanation and the field is cleared; the PDF report downloads and renders (1 page, IT); no console errors.
+
+PDF report: built for IT and EN from the real reused-P2PKH fixture; tests check it contains the summary, address, evidence txid and rules version.

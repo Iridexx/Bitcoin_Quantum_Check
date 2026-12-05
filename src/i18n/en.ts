@@ -16,15 +16,18 @@ export const en = {
     privacyNotice:
       'A Bitcoin address is public, but linking it to a person can reveal financial information. The analysis never needs private keys. Never enter a seed phrase or credentials. ' +
       'Your browser sends a hash of the address script directly to the data provider shown below; we have no server and store nothing.',
-    walletModeSoon: 'Wallet analysis (several addresses, descriptor, xpub processed locally) is planned for a later release.',
+    walletModeSoon:
+      'Coming later: analysis of a list of addresses, and analysis from an xpub (extended public key) or descriptor. For privacy, analysis from xpub will only work through the project\'s own Bitcoin node or through your own server, never through third-party services.',
   },
   inputErrors: {
     EMPTY: 'Enter an address.',
     TOO_LONG: 'Input too long for an address.',
     SECRET_DETECTED:
       'This looks like a SECRET (seed phrase or private key). It was not sent anywhere. Never type secrets into any website. If you exposed it, consider moving funds to a new wallet.',
-    XPUB_NOT_SUPPORTED_YET: 'Extended public keys (xpub/ypub/zpub) will be supported later, processed locally. For now, analyze one address at a time.',
-    DESCRIPTOR_NOT_SUPPORTED_YET: 'Output descriptors will be supported in a later release.',
+    XPUB_NOT_SUPPORTED_YET:
+      'Analysis from an xpub (extended public key) is not active yet. An xpub reveals every address derived from it, so we will enable it only through the project\'s own Bitcoin node or through a server you connect yourself, never through third-party services. Your xpub was not sent anywhere. For now, analyze one address at a time.',
+    DESCRIPTOR_NOT_SUPPORTED_YET:
+      'Analysis from output descriptors is not active yet. Like xpub, it will be enabled only through the project\'s own Bitcoin node or your own server. Nothing was sent anywhere.',
     WRONG_NETWORK: 'This is a testnet/regtest address. Only Bitcoin mainnet is supported for now.',
     HEX64_AMBIGUOUS: '64 hex characters could be a transaction id or a private key. Enter an address instead.',
     INVALID: 'Not a valid Bitcoin mainnet address (check for typos; checksum failed).',
@@ -49,6 +52,7 @@ export const en = {
     exposed: 'With persistent exposure',
     noUtxos: 'This address currently holds no unspent outputs.',
     exportJson: 'Download JSON report',
+    exportPdf: 'Download PDF report',
     table: { output: 'Output', amount: 'Amount', status: 'Status', state: 'Classification', why: 'Why', evidence: 'Evidence' },
     unconfirmed: 'unconfirmed',
     confirmedAt: 'block',
@@ -168,7 +172,7 @@ export const en = {
       'To analyze, your browser contacts the data provider shown in the result (currently mempool.space) directly. That provider sees your IP address and the script you query. Use Tor or a VPN if that matters to you.',
       'Nothing you type is stored. Reloading the page clears everything. Only your language choice is remembered locally.',
       'We never ask for seed phrases, private keys or passwords. If the input looks like a secret, it is refused and not sent anywhere.',
-      'The JSON report is generated in your browser and contains only public data.',
+      'The PDF and JSON reports are generated in your browser and contain only public data.',
     ],
   },
   donate: {

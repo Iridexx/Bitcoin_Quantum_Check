@@ -10,7 +10,7 @@
 
 - Analizza un indirizzo mainnet (P2PK tramite chiave pubblica, P2PKH, P2SH, P2WPKH, P2WSH, P2TR).
 - Stato per ogni UTXO con prova on-chain (txid, input/output) e verifica dell'hash.
-- Italiano e inglese, export JSON, guida breve, metodologia, privacy.
+- Italiano e inglese, report PDF e JSON, guida breve, metodologia, privacy.
 - Nessun server nostro, nessun account, nessuna analytics. Non chiede mai seed o chiavi private.
 
 ### Avvio locale (Windows/macOS/Linux)
@@ -39,7 +39,7 @@ Collega il repository in Cloudflare Pages → framework *None*, build command `n
 
 - Analyzes one mainnet address (P2PK via public key, P2PKH, P2SH, P2WPKH, P2WSH, P2TR).
 - Per-UTXO state with on-chain evidence (txid, input/output) and hash verification.
-- Italian and English, JSON export, short guide, methodology, privacy.
+- Italian and English, PDF and JSON reports, short guide, methodology, privacy.
 - No server of ours, no accounts, no analytics. Never asks for seeds or private keys.
 
 ### Run locally

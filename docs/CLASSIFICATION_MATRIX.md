@@ -43,4 +43,4 @@ Persistent if any UTXO is PUBLIC_KEY_IN_OUTPUT / PUBLIC_KEY_PREVIOUSLY_REVEALED 
 | 12 | Invalid / other network | ✅ |
 | 13 | Unknown / non-standard | ✅ synthetic |
 | 14 | Unconfirmed tx | ✅ (status simulated on real tx) |
-| 15 | Multi-address wallet | ⏳ release 0.4/0.5 |
+| 15 | Multi-address wallet | ⏳ release 0.5/0.6 |

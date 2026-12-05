@@ -1,7 +1,8 @@
-# BTC Quantum Check — Piano di progetto v0.3
+# BTC Quantum Check — Piano di progetto v0.4
 
 > **Stato:** MVP (release 0.1) implementato in questo repository.
 > **Data:** 5 dicembre 2026.
+> v0.4: piano rivisto punto per punto con il titolare il 5 dicembre 2026 (PDF nell'MVP, nodo a casa dietro Cloudflare Tunnel, regola sull'xpub, "usa il mio server").
 > Questa versione aggiunge in testa: decisioni prese (§A), punti deboli corretti (§B), architettura effettiva (§C) e il **piano dettagliato delle release successive** (§D).
 > La specifica originale v0.2 resta integrale in fondo (Parte II) come riferimento: dove le due parti divergono, vale la Parte I.
 
@@ -13,16 +14,18 @@
 
 | # | Tema | Decisione | ADR |
 |---|------|-----------|-----|
-| D1 | Sorgente dati beta | App **solo browser** che chiama l'API pubblica **mempool.space (Esplora)**. Nessun backend nostro. Tutto passa da un'interfaccia `ChainDataSource` per poter passare poi a **backend proprio + provider** e infine a **nodo Bitcoin Core proprio** senza riscrivere il motore. | [0002](adr/0002-data-source-adapter.md) |
+| D1 | Sorgente dati | Beta: app **solo browser** che chiama l'API pubblica **mempool.space (Esplora)**. Tutto passa da un'interfaccia `ChainDataSource`. Dalla 0.2 l'utente può collegare **un proprio server**; dalla 0.3 la sorgente predefinita è il **nodo Bitcoin del progetto, ospitato a casa del titolare** dietro **Cloudflare Tunnel** (IP di casa nascosto), con ripiego su mempool.space. | [0002](adr/0002-data-source-adapter.md) |
 | D2 | Stack | TypeScript, Vite + React. Motore in `src/core`: TS puro, senza DOM e senza API Node, riutilizzabile su backend. `bitcoinjs-lib` 7 per il parsing; nessuna primitiva crittografica scritta a mano. | [0001](adr/0001-stack.md) |
 | D3 | Workflow | Repository pubblico `Iridexx/Bitcoin_Quantum_Check`, branch + Pull Request, CI GitHub Actions (typecheck, test, build). | — |
-| D4 | Perimetro MVP | Indirizzo singolo (o chiave pubblica per P2PK), stati per UTXO con evidenze txid/vin/vout, IT/EN, export JSON, guida breve. | — |
+| D4 | Perimetro MVP | Indirizzo singolo (o chiave pubblica per P2PK), stati per UTXO con evidenze txid/vin/vout, IT/EN, export **PDF e JSON**, guida breve. | — |
+| D9 | xpub / descriptor | Analisi attiva **solo** tramite nodo del progetto o server dell'utente, mai tramite terzi; dichiarato nell'app. Lista di indirizzi incollati consentita anche con mempool.space, con avviso. | — |
+| D10 | Accesso al nodo | Pubblico: solo Cloudflare Tunnel (anche per le prove). Amministrazione: solo Tailscale. | — |
 | D5 | Licenza | MIT. | — |
 | D6 | Hosting | Cloudflare Pages (gratuito) con CSP e header di sicurezza in `public/_headers`. Dominio personalizzato più avanti. | [0004](adr/0004-hosting-security-headers.md) |
 | D7 | Donazioni | Pagina pronta, legge indirizzo e beneficiario **solo** da variabili d'ambiente del titolare; nascosta finché i dati mancano o non sono validi. Nessun indirizzo inventato. | [docs/DONATIONS.md](DONATIONS.md) |
 | D8 | Regole di classificazione | Matrice versionata (`RULES_VERSION`), "meglio parziale che sbagliato". | [0003](adr/0003-classification-rules.md), [matrice](CLASSIFICATION_MATRIX.md) |
 
-Decisioni ancora aperte (non bloccano la beta): dominio definitivo e marchio; testo beneficiario e indirizzi donazioni; cadenza di aggiornamento regole (proposta: revisione a ogni nuovo BIP rilevante + controllo trimestrale); limiti anti-abuso (rilevanti solo quando avremo un backend).
+Decisioni ancora aperte (non bloccano la beta): dominio definitivo e marchio; testo beneficiario e indirizzi donazioni; cadenza di aggiornamento regole (proposta: revisione a ogni nuovo BIP rilevante + controllo trimestrale); limiti anti-abuso (da definire con la release 0.3); hardware esatto del nodo di casa.
 
 ## B. Punti deboli della specifica v0.2 e come sono stati risolti
 
@@ -35,7 +38,7 @@ Decisioni ancora aperte (non bloccano la beta): dominio definitivo e marchio; te
 7. **BIP-360 (P2MR).** Verificato il 2026-12-05: stato **Draft** (v0.12.1), SegWit v2. Gli indirizzi `bc1z…` sono riconosciuti solo come "candidato P2MR", classificati `UNKNOWN_OR_PARTIAL`, senza assumere che sia attivo.
 8. **Fixture reali subito.** 13 transazioni mainnet reali in `tests/fixtures/mainnet`, ognuna verificata contro il proprio txid (doppio SHA-256) dalla suite di test.
 9. **Privacy.** Nessun log/console, nessuna analytics (verificato da test), nessun indirizzo nell'URL o nel nome del file esportato, `Referrer-Policy: no-referrer`, segreti rifiutati in input senza mostrarli.
-10. **PDF nell'MVP.** Rinviato (release 0.6) per consegnare prima un prodotto funzionante; il JSON contiene già tutte le evidenze.
+10. **PDF nell'MVP.** Incluso, come da specifica: generato nel browser, stessi contenuti del JSON.
 
 ## C. Architettura effettiva
 
@@ -48,6 +51,7 @@ src/
     engine/             # analyze() = I/O via adapter + evaluate() pura e deterministica
     datasource/         # ChainDataSource: esplora.ts (beta), rawTx.ts (fixture, base per Bitcoin Core)
     report/             # export JSON
+  pdf/                  # export PDF (jsPDF, caricato solo al clic)
   i18n/                 # dizionari IT/EN tipizzati (una chiave mancante = errore di compilazione)
   config/               # URL provider, repo, donazioni (solo da env)
   ui/                   # React: pagine Analizza, Guida, Metodologia, Privacy, Sostieni
@@ -55,29 +59,59 @@ tests/                  # vitest: fixture mainnet, casi sintetici, adapter, inte
 public/_headers         # CSP e header di sicurezza Cloudflare Pages
 ```
 
-## D. Piano delle release
+## D. Piano delle release (ordine approvato dal titolare il 5 dicembre 2026)
 
 Ogni release: branch dedicato, PR con test, aggiornamento di `CLASSIFICATION_MATRIX.md` e `RULES_VERSION` se cambia la semantica, voce in `CHANGELOG.md`.
 
-### Release 0.1 — MVP indirizzo singolo ✅ (questa PR)
-- Validazione input (mainnet, bech32/bech32m, base58), rifiuto di seed/WIF/xprv, xpub/descriptor segnalati come "in arrivo".
+**Regola di privacy che attraversa tutto il piano:** l'analisi da **xpub (chiave pubblica estesa) o descriptor** non passa mai da servizi di terzi. È attiva solo tramite (a) il nodo Bitcoin del progetto oppure (b) un server collegato dall'utente. L'app lo dichiara in chiaro (pagina principale e messaggio quando si incolla un xpub).
+
+| Release | Contenuto | Sorgente dati |
+|---|---|---|
+| 0.1 | MVP indirizzo singolo, IT/EN, report JSON **e PDF**, guida breve | mempool.space |
+| 0.2 | Beta pubblica + impostazione "usa il mio server" | mempool.space o server dell'utente |
+| 0.3 | **Nodo Bitcoin del progetto, a casa del titolare**, dietro Cloudflare Tunnel | nodo proprio, ripiego su mempool.space |
+| 0.4 | Stessa chiave pubblica su tipi di indirizzo diversi | come 0.3 |
+| 0.5 | Lista di più indirizzi incollati | come 0.3 |
+| 0.6 | Analisi da xpub / descriptor | solo nodo proprio o server dell'utente |
+| 0.7 | Guida educativa completa | — |
+| 0.8 | Esposizione temporanea (mempool) | come 0.3 |
+| 1.0 | Governance e audit | — |
+
+### Release 0.1 — MVP indirizzo singolo (PR 1)
+- Validazione input (mainnet, bech32/bech32m, base58), rifiuto di seed/WIF/xprv; xpub e descriptor non accettati, con spiegazione della regola di privacy, e campo svuotato.
 - Adapter Esplora (mempool.space) con paginazione, retry su 429, validazione rigorosa delle risposte.
 - Motore: P2PK, P2PKH, P2SH (anche P2SH-P2WPKH/P2WSH), P2WPKH, P2WSH, P2TR (key/script path), multisig nudo, P2A, versioni SegWit sconosciute, non standard.
-- UI IT/EN, evidenze per UTXO con link explorer, limiti, raccomandazioni, export JSON, guida breve, metodologia, privacy, donazioni da config.
-- **Criteri di accettazione:** 42 test verdi; tutte le fixture reali verificate per txid; build statica; nessun `console.*`/analytics nel codice.
+- UI IT/EN, evidenze per UTXO con link explorer, limiti, raccomandazioni, guida breve, metodologia, privacy, donazioni da config.
+- **Report PDF e JSON** generati nel browser (PDF con jsPDF 4, caricato solo al clic; stessi contenuti del JSON, nome file senza indirizzo).
+- **Criteri di accettazione:** 46 test verdi; fixture reali verificate per txid; build statica; nessun `console.*`/analytics nel codice; PDF IT/EN contenente riepilogo, indirizzo, txid di prova e versione regole.
 
-### Release 0.2 — Beta pubblica (hardening + deploy)
+### Release 0.2 — Beta pubblica + "usa il mio server"
 **Lavorazioni**
-1. Deploy su Cloudflare Pages collegato al repo (build `npm run build`, output `dist`), anteprima per ogni PR.
-2. Fixture mainnet reali per i casi oggi sintetici: P2SH multisig legacy, multisig nudo, P2SH-P2WSH, script non standard; workflow `fixture:capture` documentato.
-3. Test end-to-end Playwright (mock Esplora locale) in CI: analisi, cambio lingua, rifiuto segreti, export JSON.
-4. Revisione accessibilità (contrasto, tastiera, screen reader) e mobile.
-5. Messaggi per provider lento/limitato; pulsante "riprova".
-6. `SECURITY.md` attivo con indirizzo di contatto del titolare; issue template per falsi positivi/negativi.
-**Dipendenze:** repo GitHub, account Cloudflare del titolare.
-**Accettazione:** URL pubblico funzionante; CSP senza violazioni in console; E2E verdi; Lighthouse accessibilità ≥ 95.
+1. Deploy su Cloudflare Pages collegato al repo (build `npm run build`, output `dist`), anteprima per ogni PR. Prima verifica contro l'API mempool.space dal vivo.
+2. **Impostazione "usa il mio server":** l'utente inserisce l'URL di un proprio server compatibile Esplora (mempool o electrs self-hosted, anche su Umbrel/Start9 e simili). L'URL è salvato solo in locale nel browser; test di connessione; indicazione chiara di quale sorgente è in uso. Richiede di allargare `connect-src` della CSP a `https:` (compromesso documentato in ADR) e che il server dell'utente abiliti CORS.
+3. Fixture mainnet reali per i casi oggi sintetici: P2SH multisig legacy, multisig nudo, P2SH-P2WSH, script non standard.
+4. Test end-to-end Playwright (mock Esplora locale) in CI: analisi, cambio lingua, rifiuto segreti e xpub, export JSON e PDF.
+5. Revisione accessibilità (contrasto, tastiera, screen reader) e mobile; pulsante "riprova".
+6. `SECURITY.md` con contatto del titolare; issue template per falsi positivi/negativi.
+**Dipendenze:** account Cloudflare del titolare.
+**Accettazione:** URL pubblico funzionante; CSP senza violazioni; E2E verdi; analisi identica tra mempool.space e un server Esplora proprio di prova; Lighthouse accessibilità ≥ 95.
 
-### Release 0.3 — Riuso della chiave tra tipi di indirizzo
+### Release 0.3 — Nodo Bitcoin del progetto, a casa del titolare
+Obiettivo: usare hardware già disponibile invece di un VPS grande, senza mai esporre l'IP di casa.
+**Vincoli noti:** connessione Starlink residenziale (CGNAT: nessuna connessione in ingresso, quindi niente port forwarding); il nodo deve aprire lui un collegamento in uscita.
+**Lavorazioni**
+1. **Hardware:** mini PC sempre acceso, SSD da 2 TB (dimensioni di blockchain e indice da verificare al momento dell'installazione), gruppo di continuità consigliato. Verificare che il contratto Starlink non abbia limiti di traffico per la prima sincronizzazione (alcune centinaia di GB).
+2. **Software:** Bitcoin Core (nodo completo, `txindex`) + indice per script con API Esplora (electrs o mempool self-hosted). Documentare versioni e indicizzazione installata. Nessun wallet sul nodo.
+3. **Esposizione:** **Cloudflare Tunnel** fin dall'inizio, anche per le prove (decisione del titolare; Tailscale Funnel scartato). Il nodo risponde su un sottodominio del progetto; l'IP di casa non compare mai. Esposta solo l'API Esplora in sola lettura; RPC di Bitcoin Core e SSH mai pubblici.
+4. **Amministrazione:** accesso del titolare al nodo solo via **Tailscale** (rete privata).
+5. **Protezione abusi su Cloudflare:** limite di richieste per IP, cache dei dati confermati, blocco dei percorsi non usati dall'app. Nessun log di indirizzi o IP conservato da noi (policy scritta). Questo sostituisce la vecchia tappa "backend proprio + provider".
+6. **App:** sorgente predefinita = nodo del progetto; **ripiego automatico su mempool.space** se casa è offline (corrente, maltempo, Starlink), con avviso all'utente; in ripiego l'analisi da xpub è disattivata. Pagina/indicatore di stato del nodo.
+7. **Verifica indipendente:** confronto a campione tra nodo proprio e provider pubblico; il limite `PROVIDER_TRUSTED` scompare dal report quando i dati vengono dal nodo.
+8. **Limite da dichiarare nella pagina Privacy:** Cloudflare termina la connessione e può vedere il traffico in transito.
+**Dipendenze:** 0.2; hardware e account Cloudflare del titolare; dominio del progetto su Cloudflare.
+**Accettazione:** fixture e un campione di indirizzi reali danno risultati identici tra nodo e mempool.space; scansione esterna conferma che l'IP di casa non è raggiungibile né rivelato; prova di spegnimento del nodo → l'app passa al ripiego e lo comunica.
+
+### Release 0.4 — Riuso della chiave tra tipi di indirizzo
 **Lavorazioni**
 1. Quando una chiave è nota (P2PK, rivelata in una spesa, o inserita), derivare gli script "fratelli": P2PK, P2PKH, P2WPKH, P2SH-P2WPKH (solo chiavi compresse per SegWit).
 2. Interrogare anche questi script e collegare le rivelazioni: un UTXO P2WPKH la cui chiave è stata rivelata spendendo da 1… diventa `PUBLIC_KEY_PREVIOUSLY_REVEALED` con evidenza sull'altro indirizzo.
@@ -85,60 +119,38 @@ Ogni release: branch dedicato, PR con test, aggiornamento di `CLASSIFICATION_MAT
 4. Nuovo `ReasonCode` `KEY_REVEALED_VIA_OTHER_SCRIPT`, bump `RULES_VERSION`.
 **Dipendenze:** 0.1. **Accettazione:** fixture reale con stessa chiave usata su 1… e bc1q…; il limite `CROSS_TYPE_KEY_REUSE_NOT_CHECKED` sparisce quando il controllo è eseguito.
 
-### Release 0.4 — Analisi multi-indirizzo (lista incollata)
+### Release 0.5 — Lista di più indirizzi incollati
 **Lavorazioni**
 1. Input multilinea (max N indirizzi, es. 50), deduplicazione, validazione per riga.
-2. Coda richieste con concorrenza limitata e pause (rispetto rate limit), progressi e annullamento.
-3. Report aggregato: totali per stato, valore esposto, tabella per indirizzo + dettaglio.
-4. Export JSON aggregato e CSV.
-5. Avviso privacy: il provider vede l'insieme degli indirizzi interrogati insieme (collegabili).
-**Dipendenze:** 0.1 (0.3 consigliata). **Accettazione:** lista di 20 indirizzi fixture analizzata senza errori di rate limit; aggregati coerenti con i singoli.
+2. Coda richieste con concorrenza limitata, progressi e annullamento.
+3. Report aggregato: totali per stato, valore esposto, tabella per indirizzo + dettaglio. Export JSON, PDF e CSV.
+4. Avviso privacy quando la sorgente è mempool.space (ripiego): quel servizio vede gli indirizzi richiesti insieme. Decisione del titolare: la lista è consentita anche così, con avviso.
+**Dipendenze:** 0.1 (0.4 consigliata). **Accettazione:** lista di 20 indirizzi fixture analizzata senza errori di rate limit; aggregati coerenti con i singoli.
 
-### Release 0.5 — Descriptor e xpub elaborati in locale
+### Release 0.6 — Analisi da xpub e descriptor
 **Lavorazioni**
 1. Parsing descriptor (`pkh`, `wpkh`, `sh(wpkh)`, `tr`, `multi/sortedmulti` in `wsh`/`sh`) con verifica checksum; xpub/ypub/zpub e varianti mappati ai descriptor corrispondenti.
-2. Derivazione BIP32 **nel browser** con libreria mantenuta (da scegliere e verificare: es. `@scure/bip32`); l'xpub non lascia mai il dispositivo, al provider arrivano solo scripthash.
-3. Gap limit e range configurabili (default 20, catena esterna e change), spiegazione che un risultato vuoto non prova l'assenza di altri fondi.
-4. Riuso del report aggregato della 0.4.
-5. Avviso privacy forte (l'xpub rivela tutta la cronologia di un ramo); consigliato uso con backend/nodo proprio quando disponibile.
-**Dipendenze:** 0.4; valutare 0.8 per la privacy. **Accettazione:** vettori di test BIP32/BIP84/BIP86 ufficiali; nessuna richiesta di rete contiene l'xpub (test automatico).
+2. Derivazione BIP32 **nel browser** con libreria mantenuta (da scegliere e verificare: es. `@scure/bip32`); l'xpub non lascia mai il dispositivo, alla sorgente arrivano solo scripthash.
+3. **Attivazione condizionata:** funzione attiva solo se la sorgente è il nodo del progetto o un server dell'utente; con mempool.space (ripiego) resta visibile ma disattivata, con spiegazione.
+4. Gap limit e range configurabili (default 20, catena esterna e change); spiegazione che un risultato vuoto non prova l'assenza di altri fondi.
+5. Riuso del report aggregato della 0.5.
+**Dipendenze:** 0.3 e 0.5. **Accettazione:** vettori di test BIP32/BIP84/BIP86 ufficiali; test automatico che nessuna richiesta di rete contiene l'xpub; test che con sorgente di terzi la funzione è bloccata.
 
-### Release 0.6 — Export PDF e guida educativa completa
-**Lavorazioni**
-1. Report PDF generato nel browser (libreria da scegliere, compatibile con la CSP), IT/EN, con riepilogo, tabella UTXO, evidenze, limiti, data, versione regole.
-2. Guida completa (capitoli 1–7 della Parte II §17) con approfondimenti facoltativi, esempi fittizi, fonti con data dell'ultimo controllo, glossario completo.
-3. FAQ.
-**Dipendenze:** 0.1. **Accettazione:** PDF identico nei contenuti al JSON; revisione dei testi da parte del titolare.
+### Release 0.7 — Guida educativa completa
+- Guida completa (capitoli 1–7 della Parte II §17) con approfondimenti facoltativi, esempi fittizi, fonti con data dell'ultimo controllo, glossario completo, FAQ. Testi rivisti dal titolare.
 
-### Release 0.7 — Esposizione temporanea (mempool)
+### Release 0.8 — Esposizione temporanea (mempool)
 **Lavorazioni**
-1. Monitoraggio opzionale (attivato dall'utente) delle transazioni non confermate che spendono dagli script analizzati (polling o websocket del provider).
-2. Stato `TEMPORARY_MEMPOOL_EXPOSURE` con marca temporale di prima osservazione e passaggio automatico a stato persistente alla conferma.
+1. Monitoraggio opzionale (attivato dall'utente) delle transazioni non confermate che spendono dagli script analizzati.
+2. Stato `TEMPORARY_MEMPOOL_EXPOSURE` con ora di prima osservazione e passaggio automatico a stato persistente alla conferma.
 3. Testi chiari: osservazione temporanea, non prova di attacco.
-**Dipendenze:** 0.1; meglio con 0.8. **Accettazione:** test con transazione non confermata simulata e transizione alla conferma.
-
-### Release 0.8 — Backend proprio + provider
-**Lavorazioni**
-1. Servizio (es. Cloudflare Worker o Node) che riusa `src/core` così com'è; espone un'API minimale (`/analyze` o proxy Esplora filtrato).
-2. Nuovo adapter `HttpBackendDataSource` nel frontend; selezione della sorgente da config.
-3. Rate limiting e protezione abusi; nessun log di indirizzi/IP (policy scritta e verificata).
-4. Caching di dati pubblici confermati (non di cosa chiedono gli utenti).
-5. Aggiornare CSP `connect-src`.
-**Dipendenze:** 0.2. **Accettazione:** stessi risultati del provider diretto sulle fixture; test che verificano l'assenza di log sensibili.
-
-### Release 0.9 — Nodo Bitcoin Core proprio
-**Lavorazioni**
-1. Infrastruttura: Bitcoin Core + indice per script (electrs/Esplora self-hosted, o `scantxoutset` + indice transazioni). Documentare quale indicizzazione è installata.
-2. Adapter `BitcoinCoreDataSource` / `ElectrumDataSource` basato su `RawTxDataSource` (transazioni raw verificate per txid).
-3. Verifica indipendente: confronto a campione tra nodo proprio e provider pubblico; allarme in caso di divergenze.
-4. Il limite `PROVIDER_TRUSTED` diventa opzionale quando i dati vengono dal nodo proprio.
-**Dipendenze:** 0.8. **Accettazione:** fixture e un campione di indirizzi reali producono risultati identici tra provider e nodo.
+**Dipendenze:** 0.3. **Accettazione:** test con transazione non confermata simulata e transizione alla conferma.
 
 ### Release 1.0 — Governance e audit
-- Processo di review per modifiche alle regole (due revisori), release versionate e firmate, `CHANGELOG.md`, issue template, audit indipendente prima di promuovere lo strumento come riferimento.
+- Processo di review per modifiche alle regole (due revisori), release versionate e firmate, `CHANGELOG.md`, audit indipendente prima di promuovere lo strumento come riferimento.
 
 ### Backlog (non pianificato)
-- Testnet4/signet; dashboard aggregata anonima opt-in; supporto script complessi (miniscript); aggiornamento regole quando un BIP post-quantum avanzerà di stato.
+- Testnet4/signet; dashboard aggregata anonima opt-in; script complessi (miniscript); secondo nodo o VPS di riserva se il nodo di casa non garantisce continuità; aggiornamento regole quando un BIP post-quantum avanzerà di stato.
 
 ---
 

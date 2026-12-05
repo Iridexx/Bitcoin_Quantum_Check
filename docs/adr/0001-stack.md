@@ -13,5 +13,5 @@ We need a working, expandable product fast. Analysis must run in the browser now
 - Next.js (suggested in v0.2 spec) rejected for now: SSR adds a server we explicitly do not want in the beta.
 
 ## Consequences
-- The same core can be imported by a Worker/Node service (release 0.8) unchanged.
-- Bundle ~107 KB gzip.
+- The same core can be imported by a Worker/Node service (if a backend is ever needed) unchanged.
+- Bundle ~108 KB gzip; the PDF library (jsPDF 4.2) is a separate chunk loaded only when the user downloads a PDF.

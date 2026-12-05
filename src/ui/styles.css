@@ -80,6 +80,7 @@ details { margin-top: .4rem; }
 .evidence { border-left: 3px solid var(--line); padding: .3rem .7rem; margin: .4rem 0; font-size: .9rem; }
 code.key { display: block; word-break: break-all; font-size: .8rem; color: var(--muted); }
 .meta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 .prose { max-width: 75ch; }
 .glossary div { margin-bottom: .5rem; }
 .glossary dt { font-weight: 700; }

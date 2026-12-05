@@ -15,15 +15,18 @@ export const it: Dict = {
     privacyNotice:
       "Un indirizzo Bitcoin è pubblico, ma collegarlo a una persona può rivelare informazioni finanziarie. L'analisi non richiede chiavi private. Non inserire mai seed phrase o credenziali. " +
       "Il tuo browser invia un hash dello script dell'indirizzo direttamente al fornitore di dati indicato sotto; non abbiamo server e non salviamo nulla.",
-    walletModeSoon: "L'analisi wallet (più indirizzi, descriptor, xpub elaborati in locale) è prevista in una release successiva.",
+    walletModeSoon:
+      "In arrivo: analisi di una lista di indirizzi e analisi da xpub (chiave pubblica estesa) o descriptor. Per la privacy, l'analisi da xpub funzionerà solo tramite il nodo Bitcoin del progetto o tramite un tuo server, mai tramite servizi di terzi.",
   },
   inputErrors: {
     EMPTY: 'Inserisci un indirizzo.',
     TOO_LONG: 'Testo troppo lungo per un indirizzo.',
     SECRET_DETECTED:
       'Sembra un SEGRETO (seed phrase o chiave privata). Non è stato inviato da nessuna parte. Non scrivere mai segreti in un sito web. Se lo hai esposto, valuta di spostare i fondi in un nuovo wallet.',
-    XPUB_NOT_SUPPORTED_YET: 'Le chiavi pubbliche estese (xpub/ypub/zpub) saranno supportate più avanti, elaborate in locale. Per ora analizza un indirizzo alla volta.',
-    DESCRIPTOR_NOT_SUPPORTED_YET: 'I descriptor saranno supportati in una release successiva.',
+    XPUB_NOT_SUPPORTED_YET:
+      "L'analisi da xpub (chiave pubblica estesa) non è ancora attiva. Un xpub rivela tutti gli indirizzi che ne derivano, quindi la attiveremo solo tramite il nodo Bitcoin del progetto o tramite un server collegato da te, mai tramite servizi di terzi. Il tuo xpub non è stato inviato da nessuna parte. Per ora analizza un indirizzo alla volta.",
+    DESCRIPTOR_NOT_SUPPORTED_YET:
+      "L'analisi da descriptor non è ancora attiva. Come per l'xpub, sarà attivata solo tramite il nodo Bitcoin del progetto o un tuo server. Nulla è stato inviato.",
     WRONG_NETWORK: 'Questo è un indirizzo testnet/regtest. Per ora è supportata solo la mainnet Bitcoin.',
     HEX64_AMBIGUOUS: "64 caratteri esadecimali possono essere un txid o una chiave privata. Inserisci un indirizzo.",
     INVALID: 'Non è un indirizzo Bitcoin mainnet valido (controlla eventuali errori di battitura: checksum non valido).',
@@ -48,6 +51,7 @@ export const it: Dict = {
     exposed: 'Con esposizione persistente',
     noUtxos: 'Questo indirizzo al momento non ha output non spesi.',
     exportJson: 'Scarica report JSON',
+    exportPdf: 'Scarica report PDF',
     table: { output: 'Output', amount: 'Importo', status: 'Stato', state: 'Classificazione', why: 'Motivo', evidence: 'Prova' },
     unconfirmed: 'non confermato',
     confirmedAt: 'blocco',
@@ -163,7 +167,7 @@ export const it: Dict = {
       "Per analizzare, il tuo browser contatta direttamente il fornitore di dati indicato nel risultato (oggi mempool.space). Quel fornitore vede il tuo indirizzo IP e lo script che interroghi. Usa Tor o una VPN se per te è importante.",
       'Nulla di ciò che scrivi viene salvato. Ricaricando la pagina si cancella tutto. Viene ricordata in locale solo la lingua scelta.',
       'Non chiediamo mai seed phrase, chiavi private o password. Se il testo sembra un segreto, viene rifiutato e non inviato da nessuna parte.',
-      'Il report JSON è generato nel tuo browser e contiene solo dati pubblici.',
+      'I report PDF e JSON sono generati nel tuo browser e contengono solo dati pubblici.',
     ],
   },
   donate: {

@@ -34,6 +34,8 @@ export function AnalyzePage() {
     if (!parsed.ok) {
       // Never keep a suspected secret on screen.
       if (parsed.error === 'SECRET_DETECTED') setValue('');
+      // An xpub is privacy-sensitive: do not leave it on screen either.
+      if (parsed.error === 'XPUB_NOT_SUPPORTED_YET' || parsed.error === 'DESCRIPTOR_NOT_SUPPORTED_YET') setValue('');
       setState({ kind: 'inputError', code: parsed.error });
       return;
     }

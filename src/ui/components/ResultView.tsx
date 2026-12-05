@@ -27,6 +27,12 @@ export function ResultView({ result }: { result: AnalysisResult }) {
     URL.revokeObjectURL(url);
   }
 
+  async function downloadPdf() {
+    // Loaded on demand so the PDF library is not part of the initial page.
+    const { buildPdfReport, pdfFileName } = await import('../../pdf/report');
+    buildPdfReport(result, t, lang).save(pdfFileName(result));
+  }
+
   const s = result.summary;
   return (
     <article className="result">
@@ -148,9 +154,14 @@ export function ResultView({ result }: { result: AnalysisResult }) {
             <dd className="mono">{result.rulesVersion}</dd>
           </div>
         </dl>
-        <button type="button" className="secondary" onClick={download}>
-          {t.result.exportJson}
-        </button>
+        <div className="actions">
+          <button type="button" onClick={downloadPdf}>
+            {t.result.exportPdf}
+          </button>
+          <button type="button" className="secondary" onClick={download}>
+            {t.result.exportJson}
+          </button>
+        </div>
       </footer>
     </article>
   );
