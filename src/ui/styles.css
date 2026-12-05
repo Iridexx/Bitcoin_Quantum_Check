@@ -89,3 +89,8 @@ code.key { display: block; word-break: break-all; font-size: .8rem; color: var(-
 .pay-target img { background: #fff; padding: 8px; border-radius: 8px; }
 .footer { border-top: 1px solid var(--line); padding: 1rem 0 2rem; color: var(--muted); font-size: .85rem; }
 @media (max-width: 640px) { .row { flex-direction: column; } .facts { gap: .8rem; } }
+
+.explain-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .4rem 1.2rem 1rem; margin: .8rem 0; }
+.explain h4 { margin: 1rem 0 .2rem; font-size: .95rem; color: var(--accent); }
+.explain p { margin: .2rem 0; }
+.notice-box { background: var(--unknown-bg); border-radius: 8px; padding: .7rem 1rem; }

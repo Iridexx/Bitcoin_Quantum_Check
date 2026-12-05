@@ -71,6 +71,96 @@ export const it: Dict = {
     ],
     p2mrNote: 'SegWit versione 2 con programma da 32 byte corrisponde alla forma di BIP-360 (P2MR), che è una BOZZA e non è attivo sulla mainnet (verificato il 2026-12-05).',
   },
+  explainLabels: { title: 'Cosa significa per te', found: 'Cosa abbiamo trovato', risk: 'Qual è il rischio', actions: 'Cosa puoi fare', general: 'Regole generali' },
+  explainIntro:
+    "Importante: oggi non è noto alcun computer quantistico capace di ricavare una chiave privata Bitcoin, e nessuno può dire quando o se esisterà. Quello che segue descrive un rischio futuro possibile, per permetterti di decidere con calma. Non è consulenza finanziaria.",
+  explain: {
+    KEY_IN_OUTPUT_LEGACY: {
+      found: "Questi fondi sono bloccati direttamente su una chiave pubblica scritta in chiaro sulla blockchain (un formato vecchio, comune nei primi anni di Bitcoin). Chiunque può leggere quella chiave, ed è leggibile da quando i fondi sono arrivati.",
+      risk: "Oggi: non è noto alcun rischio pratico. In futuro: un computer quantistico abbastanza potente potrebbe calcolare la chiave privata a partire da questa chiave pubblica e spendere i fondi. Poiché la chiave è visibile in modo permanente, un attaccante avrebbe tutto il tempo che gli serve. È la situazione più esposta.",
+      actions: [
+        "Se controlli tu questi fondi, pianifica di spostarli su un indirizzo nuovo, mai usato, di un wallet moderno (per esempio uno che inizia con bc1q). Lì la chiave pubblica resta nascosta dietro un hash finché non spendi.",
+        "Non c'è fretta: fallo con calma, con un wallet che conosci, controllando l'indirizzo di destinazione sul dispositivo. Valuta prima una piccola prova.",
+        "Dopo lo spostamento non usare più la vecchia chiave o il vecchio indirizzo.",
+      ],
+    },
+    KEY_IN_OUTPUT_TAPROOT: {
+      found: "Questo è un indirizzo Taproot (bc1p…). Per come è progettato, un output Taproot contiene una chiave pubblica in chiaro dal momento in cui arrivano i fondi. È il funzionamento di Taproot, non un tuo errore.",
+      risk: "Oggi: non è noto alcun rischio pratico. In futuro: un computer quantistico abbastanza potente potrebbe calcolare la chiave privata da quella chiave pubblica. Poiché la chiave è visibile per tutto il tempo in cui i fondi restano lì, l'esposizione è di lunga durata.",
+      actions: [
+        "Nulla di urgente da fare. Taproot resta oggi una scelta valida.",
+        "Se sono risparmi di lungo periodo e vuoi ridurre questa esposizione, puoi tenerli su un indirizzo SegWit nativo (bc1q…) mai usato, dove la chiave resta nascosta finché non spendi.",
+        "Segui le proposte di indirizzi resistenti ai computer quantistici (per esempio BIP-360, ancora in bozza): quando Bitcoin ne adotterà una, spostarsi lì sarà la soluzione di lungo periodo.",
+      ],
+    },
+    KEY_REVEALED_BY_REUSE: {
+      found: "Da questo indirizzo è già stata fatta una spesa. Quella spesa ha pubblicato la sua chiave pubblica sulla blockchain, e i fondi ancora presenti sull'indirizzo sono protetti da quella stessa chiave. Succede quando un indirizzo viene riutilizzato: ha ricevuto di nuovo dopo aver speso, oppure è stata spesa solo una parte dei fondi.",
+      risk: "Oggi: non è noto alcun rischio pratico. In futuro: un computer quantistico abbastanza potente potrebbe calcolare la chiave privata dalla chiave pubblica già pubblicata e spendere i fondi rimasti qui. La chiave è visibile in modo permanente, quindi un attaccante avrebbe tutto il tempo che gli serve.",
+      actions: [
+        "Smetti di ricevere su questo indirizzo: dai un indirizzo nuovo per ogni pagamento (i wallet moderni lo fanno da soli).",
+        "Quando decidi, sposta i fondi rimasti su un indirizzo nuovo, mai usato, del tuo wallet, con una sola transazione. Non c'è fretta: usa un wallet che conosci e controlla l'indirizzo di destinazione sul dispositivo.",
+        "Da lì in poi, quando spendi da un indirizzo, spendi tutto quello che contiene e non riutilizzarlo.",
+      ],
+    },
+    SCRIPT_KEYS_REVEALED: {
+      found: "Questo indirizzo è controllato da uno script (di solito una multi-firma). Una spesa precedente ha pubblicato quello script, comprese le chiavi pubbliche dei firmatari. I fondi ancora presenti sono protetti da quelle stesse chiavi.",
+      risk: "Oggi: non è noto alcun rischio pratico. In futuro: un computer quantistico abbastanza potente potrebbe calcolare le chiavi private dalle chiavi pubbliche pubblicate. Per una multi-firma ne servirebbero tante quante le firme richieste, ma sono tutte visibili.",
+      actions: [
+        "Smetti di ricevere su questo indirizzo.",
+        "Quando decidi, sposta i fondi rimasti su un indirizzo nuovo, mai usato, dello stesso wallet; per una multi-firma, coordinati con gli altri firmatari.",
+        "In futuro evita di riutilizzare gli indirizzi, così le chiavi restano nascoste fino a ogni spesa.",
+      ],
+    },
+    TEMPORARY: {
+      found: "Una transazione che spende da questo indirizzo è in attesa di conferma. Ha pubblicato la chiave pubblica, ma non è ancora in un blocco.",
+      risk: "È il momento normale e inevitabile in cui ogni pagamento Bitcoin mostra la propria chiave. La finestra dura fino alla conferma (di solito da minuti a ore). Non è il segnale di un attacco.",
+      actions: [
+        "Attendi la conferma e ripeti l'analisi.",
+        "Se dopo la conferma restano fondi su questo indirizzo, saranno coperti da una chiave già pubblicata: spostali su un indirizzo nuovo e non riutilizzare questo.",
+      ],
+    },
+    HASH_ONLY: {
+      found: "Per questi fondi la blockchain mostra solo un hash (un'impronta) della chiave pubblica, non la chiave stessa. Non abbiamo trovato alcuna transazione che l'abbia pubblicata.",
+      risk: "È la situazione meno esposta: un computer quantistico non può risalire dall'hash alla chiave. La chiave diventerà visibile solo quando spenderai, per il breve tempo prima della conferma. Attenzione: significa \"non trovata nei dati analizzati\", non è una garanzia assoluta, e la stessa chiave potrebbe essere stata usata altrove.",
+      actions: [
+        "Mantieni questa situazione: non riutilizzare l'indirizzo.",
+        "Quando spendi da questo indirizzo, spendi tutto quello che contiene nella stessa transazione e manda l'eventuale resto a un indirizzo nuovo (i wallet lo fanno da soli).",
+        "Non ricevere nuovi fondi qui dopo aver speso.",
+      ],
+    },
+    SCRIPT_HIDDEN: {
+      found: "Questi fondi sono bloccati dall'hash di uno script che non è mai stato pubblicato. Dai dati pubblici non possiamo vedere cosa contiene lo script, né quali chiavi.",
+      risk: "Finché lo script resta nascosto, le sue chiavi non sono leggibili sulla blockchain. Non possiamo confermarlo, perché non possiamo guardarci dentro: per questo il risultato è \"non determinabile\".",
+      actions: [
+        "Se il wallet è tuo, il software del wallet conosce il tipo di script: verificalo lì.",
+        "Non riutilizzare l'indirizzo: dopo la prima spesa lo script e le sue chiavi diventano pubblici.",
+      ],
+    },
+    UNDETERMINED: {
+      found: "Per almeno uno di questi output i dati pubblici non bastano, oppure lo script è di un tipo che questa versione non classifica.",
+      risk: "Non possiamo dire se una chiave pubblica è visibile. Preferiamo dirtelo piuttosto che darti una risposta sbagliata.",
+      actions: [
+        "Riprova più tardi se la causa è una cronologia incompleta.",
+        "Verifica il tipo di indirizzo nel software del tuo wallet.",
+        "Se pensi che la classificazione sia sbagliata, segnalalo sulla pagina del progetto (solo dati pubblici).",
+      ],
+    },
+    EMPTY_KEY_PUBLIC: {
+      found: "Questo indirizzo ora non contiene fondi, ma la sua chiave pubblica (o le sue chiavi) è già stata pubblicata sulla blockchain da una spesa passata o dal suo formato.",
+      risk: "Adesso non c'è nulla a rischio, perché qui non c'è nulla. Ma qualsiasi fondo inviato a questo indirizzo in futuro sarebbe coperto da una chiave già visibile fin dal primo momento.",
+      actions: ["Non usare più questo indirizzo per ricevere: chiedi al tuo wallet un indirizzo nuovo."],
+    },
+    EMPTY_KEY_HIDDEN: {
+      found: "Questo indirizzo ora non contiene fondi e non abbiamo trovato alcuna transazione che abbia pubblicato la sua chiave pubblica.",
+      risk: "Adesso non c'è nulla a rischio.",
+      actions: ["Se ricevi fondi qui, ricorda: quando spendi, spendi tutto e non riutilizzare l'indirizzo."],
+    },
+    EMPTY_UNKNOWN: {
+      found: "Questo indirizzo ora non contiene fondi, e dai dati pubblici non possiamo stabilire se le sue chiavi sono visibili.",
+      risk: "Adesso non c'è nulla a rischio.",
+      actions: ["Per i nuovi pagamenti usa un indirizzo nuovo del tuo wallet."],
+    },
+  },
   summary: {
     PERSISTENT_EXPOSURE_DETECTED: 'Esposizione persistente rilevata',
     TEMPORARY_EXPOSURE_OBSERVED: 'Esposizione temporanea osservata',

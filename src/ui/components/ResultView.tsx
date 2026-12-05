@@ -1,6 +1,7 @@
 import { toJsonReport, reportFileName } from '../../core/report/json';
 import type { AnalysisResult, Evidence, ExposureState } from '../../core/model';
 import { useI18n } from '../../i18n';
+import { explainKeys } from '../explain';
 import { formatBtc, formatDate, short } from '../format';
 
 const STATE_TONE: Record<ExposureState, string> = {
@@ -62,6 +63,31 @@ export function ResultView({ result }: { result: AnalysisResult }) {
         {result.target.p2mrCandidate && <p className="muted">{t.result.p2mrNote}</p>}
       </header>
 
+      <section className="explain">
+        <h3>{t.explainLabels.title}</h3>
+        <p className="notice-box">{t.explainIntro}</p>
+        {explainKeys(result).map((k) => (
+          <div className="explain-card" key={k}>
+            <h4>{t.explainLabels.found}</h4>
+            <p>{t.explain[k].found}</p>
+            <h4>{t.explainLabels.risk}</h4>
+            <p>{t.explain[k].risk}</p>
+            <h4>{t.explainLabels.actions}</h4>
+            <ol>
+              {t.explain[k].actions.map((a) => (
+                <li key={a}>{a}</li>
+              ))}
+            </ol>
+          </div>
+        ))}
+        <h4>{t.explainLabels.general}</h4>
+        <ul>
+          {t.result.advice.map((a) => (
+            <li key={a}>{a}</li>
+          ))}
+        </ul>
+      </section>
+
       {s.utxoCount === 0 ? (
         <p>{t.result.noUtxos}</p>
       ) : (
@@ -115,15 +141,6 @@ export function ResultView({ result }: { result: AnalysisResult }) {
         ) : (
           result.revelations.map((r, i) => <EvidenceItem key={i} e={r.evidence} txLink={txLink} />)
         )}
-      </section>
-
-      <section>
-        <h3>{t.result.adviceTitle}</h3>
-        <ul>
-          {t.result.advice.map((a) => (
-            <li key={a}>{a}</li>
-          ))}
-        </ul>
       </section>
 
       <section>

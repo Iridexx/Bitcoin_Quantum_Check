@@ -1,6 +1,7 @@
 import { jsPDF } from 'jspdf';
 import type { AnalysisResult, Evidence } from '../core/model';
 import type { Dict } from '../i18n/en';
+import { explainKeys } from '../ui/explain';
 
 /**
  * PDF report, generated entirely on the user's device (browser or Node).
@@ -70,6 +71,19 @@ export function buildPdfReport(result: AnalysisResult, t: Dict, lang: string): j
   text(t.scriptExposure[result.scriptExposure]);
   if (result.target.p2mrCandidate) text(t.result.p2mrNote, { size: 9, color: 90 });
 
+  heading(t.explainLabels.title);
+  text(t.explainIntro, { size: 9, color: 70 });
+  for (const k of explainKeys(result)) {
+    const e = t.explain[k];
+    text(t.explainLabels.found, { bold: true, gap: 0.5 });
+    text(e.found);
+    text(t.explainLabels.risk, { bold: true, gap: 0.5 });
+    text(e.risk);
+    text(t.explainLabels.actions, { bold: true, gap: 0.5 });
+    e.actions.forEach((x, i) => text(`${i + 1}. ${x}`, { indent: 3 }));
+    y += 1.5;
+  }
+
   heading(t.result.utxos);
   if (result.utxos.length === 0) text(t.result.noUtxos);
   result.utxos.forEach((u, i) => {
@@ -86,7 +100,7 @@ export function buildPdfReport(result: AnalysisResult, t: Dict, lang: string): j
   if (result.revelations.length === 0) text(t.result.noRevelations);
   result.revelations.forEach((r) => evidence(r.evidence, 0));
 
-  heading(t.result.adviceTitle);
+  heading(t.explainLabels.general);
   t.result.advice.forEach((a) => text(`- ${a}`));
 
   heading(t.result.limitationsTitle);

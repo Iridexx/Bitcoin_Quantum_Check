@@ -1,5 +1,6 @@
 import type { ExposureState, LimitationCode, ReasonCode, ScriptExposure, ScriptType, SummaryLabel } from '../core/model';
 import type { InputErrorCode } from '../core/input/parseInput';
+import type { ExplainKey } from '../ui/explain';
 
 export const en = {
   meta: { lang: 'en', appName: 'BTC Quantum Check', tagline: 'See which of your bitcoin have a public key visible on-chain.' },
@@ -72,6 +73,96 @@ export const en = {
     ],
     p2mrNote: 'Witness version 2 with a 32-byte program matches the shape of BIP-360 (P2MR), which is a DRAFT and not active on mainnet (checked 2026-12-05).',
   },
+  explainLabels: { title: 'What this means for you', found: 'What we found', risk: 'What the risk is', actions: 'What you can do', general: 'General rules' },
+  explainIntro:
+    'Important: no quantum computer able to derive a Bitcoin private key is known to exist today, and nobody can say when or if one will. What follows describes a possible future risk, so that you can decide calmly. It is not financial advice.',
+  explain: {
+    KEY_IN_OUTPUT_LEGACY: {
+      found: 'These funds are locked directly to a public key written in clear on the blockchain (an old format, common in the first years of Bitcoin). Anyone can read that key, and it has been readable since the funds arrived.',
+      risk: 'Today: no practical risk is known. In the future: a sufficiently powerful quantum computer could calculate the private key from this public key and spend the funds. Because the key is permanently visible, an attacker would have all the time they need. This is the most exposed situation.',
+      actions: [
+        'If you control these funds, plan to move them to a new address of a modern wallet that has never been used (for example one starting with bc1q). There the public key stays hidden behind a hash until you spend.',
+        'There is no rush: do it calmly, with a wallet you know, checking the destination address on the device. Consider a small test amount first.',
+        'After moving, do not use the old key or address again.',
+      ],
+    },
+    KEY_IN_OUTPUT_TAPROOT: {
+      found: 'This is a Taproot address (bc1p…). By design, a Taproot output contains a public key in clear from the moment the funds arrive. It is how Taproot works, not a mistake of yours.',
+      risk: 'Today: no practical risk is known. In the future: a sufficiently powerful quantum computer could calculate the private key from that public key. Because the key is visible for as long as the funds stay there, the exposure is long-lasting.',
+      actions: [
+        'Nothing urgent to do. Taproot remains a valid choice today.',
+        'If these are long-term savings and you want to reduce this exposure, you can keep them on a never-used native SegWit address (bc1q…), where the key stays hidden until you spend.',
+        'Follow the proposals for quantum-resistant addresses (for example BIP-360, still a draft): when Bitcoin adopts one, moving there will be the long-term solution.',
+      ],
+    },
+    KEY_REVEALED_BY_REUSE: {
+      found: 'This address has already been used to spend. That spend published its public key on the blockchain, and the funds still on the address are protected by that same key. This happens when an address is reused: it received funds again after spending, or only part of its funds were spent.',
+      risk: 'Today: no practical risk is known. In the future: a sufficiently powerful quantum computer could calculate the private key from the public key already published, and spend the funds that remain here. The key is permanently visible, so an attacker would have all the time they need.',
+      actions: [
+        'Stop receiving on this address: give out a new address for every payment (modern wallets do it automatically).',
+        'When you decide, move the remaining funds to a new, never-used address of your wallet, in a single transaction. There is no rush: use a wallet you know and check the destination address on the device.',
+        'From then on, when you spend from an address, spend everything it holds and do not reuse it.',
+      ],
+    },
+    SCRIPT_KEYS_REVEALED: {
+      found: 'This address is controlled by a script (typically a multi-signature). A previous spend published that script, including the public keys of the signers. The funds still here are protected by those same keys.',
+      risk: 'Today: no practical risk is known. In the future: a sufficiently powerful quantum computer could calculate the private keys from the published public keys. For a multi-signature it would need as many keys as the required signatures, but all of them are visible.',
+      actions: [
+        'Stop receiving on this address.',
+        'When you decide, move the remaining funds to a new, never-used address of the same wallet; for a multi-signature, coordinate with the other signers.',
+        'Avoid reusing addresses in the future, so that keys stay hidden until each spend.',
+      ],
+    },
+    TEMPORARY: {
+      found: 'A transaction spending from this address is waiting for confirmation. It has published the public key, but it is not yet in a block.',
+      risk: 'This is the normal, unavoidable moment in which every Bitcoin payment shows its key. The window lasts until confirmation (usually minutes to hours). It is not a sign of an attack.',
+      actions: [
+        'Wait for the confirmation and run the analysis again.',
+        'If funds remain on this address after confirmation, they will be covered by an already published key: move them to a new address and do not reuse this one.',
+      ],
+    },
+    HASH_ONLY: {
+      found: 'For these funds the blockchain shows only a hash (a fingerprint) of the public key, not the key itself. We found no transaction that published it.',
+      risk: 'This is the least exposed situation: a quantum computer cannot work back from the hash to the key. The key will become visible only when you spend, for the short time before confirmation. Note: this is "not found in the analyzed data", not an absolute guarantee, and the same key might have been used elsewhere.',
+      actions: [
+        'Keep it this way: do not reuse the address.',
+        'When you spend from this address, spend everything it holds in the same transaction, and send any change to a new address (wallets do this automatically).',
+        'Do not receive new funds here after you have spent from it.',
+      ],
+    },
+    SCRIPT_HIDDEN: {
+      found: 'These funds are locked by the hash of a script that has never been published. From public data we cannot see what the script contains, nor which keys.',
+      risk: 'As long as the script stays hidden, its keys are not readable on the blockchain. We cannot confirm it, because we cannot see inside: that is why the result is "not determinable".',
+      actions: [
+        'If the wallet is yours, the wallet software knows the script type: check it there.',
+        'Do not reuse the address: after the first spend, the script and its keys become public.',
+      ],
+    },
+    UNDETERMINED: {
+      found: 'For at least one of these outputs the public data is not enough, or the script is of a type that this version does not classify.',
+      risk: 'We cannot say whether a public key is visible. We prefer to say so than to give you a wrong answer.',
+      actions: [
+        'Try again later if the cause is an incomplete history.',
+        'Check the address type in your wallet software.',
+        'If you think the classification is wrong, report it on the project page (public data only).',
+      ],
+    },
+    EMPTY_KEY_PUBLIC: {
+      found: 'This address holds no funds right now, but its public key (or keys) has already been published on the blockchain by a past spend or by its format.',
+      risk: 'Nothing is at risk now, because there is nothing here. But any funds sent to this address in the future would be covered by an already visible key from the first moment.',
+      actions: ['Do not use this address to receive again: ask your wallet for a new one.'],
+    },
+    EMPTY_KEY_HIDDEN: {
+      found: 'This address holds no funds right now, and we found no transaction that published its public key.',
+      risk: 'Nothing is at risk now.',
+      actions: ['If you receive funds here, remember: when you spend, spend everything and do not reuse the address.'],
+    },
+    EMPTY_UNKNOWN: {
+      found: 'This address holds no funds right now, and from public data we cannot tell whether its keys are visible.',
+      risk: 'Nothing is at risk now.',
+      actions: ['For new payments, use a fresh address from your wallet.'],
+    },
+  } satisfies Record<ExplainKey, { found: string; risk: string; actions: string[] }>,
   summary: {
     PERSISTENT_EXPOSURE_DETECTED: 'Persistent exposure detected',
     TEMPORARY_EXPOSURE_OBSERVED: 'Temporary exposure observed',

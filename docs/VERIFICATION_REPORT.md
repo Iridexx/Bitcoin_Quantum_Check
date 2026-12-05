@@ -1,6 +1,6 @@
 # Classification verification report — 2026-12-05 (rules 2026-12-05.1)
 
-Command: `npm test` → **6 files, 46 tests, all passing** (Node 22, Vitest 5.1).
+Command: `npm test` → **7 files, 53 tests, all passing** (Node 22, Vitest 5.1).
 
 Real mainnet data: 13 transactions in `tests/fixtures/mainnet/txs.json`, fetched from mempool.space and verified by the test suite against their txid (double SHA-256). Block heights are informational.
 
