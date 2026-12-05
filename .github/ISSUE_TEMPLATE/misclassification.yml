@@ -1,0 +1,17 @@
+name: Classificazione errata / Misclassification
+description: Falso positivo o falso negativo / False positive or negative
+labels: [rules]
+body:
+  - type: input
+    id: target
+    attributes: { label: "Indirizzo o txid:vout (pubblici) / Address or txid:vout (public only)" }
+    validations: { required: true }
+  - type: input
+    id: got
+    attributes: { label: "Risultato ottenuto / Result shown" }
+  - type: textarea
+    id: expected
+    attributes: { label: "Risultato atteso e motivazione tecnica / Expected result and technical reason" }
+    validations: { required: true }
+  - type: markdown
+    attributes: { value: "⚠️ Non inserire MAI seed phrase o chiavi private. / NEVER paste seed phrases or private keys." }
