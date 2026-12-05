@@ -143,6 +143,30 @@ export function ResultView({ result }: { result: AnalysisResult }) {
         )}
       </section>
 
+      <section className="where">
+        <h3>{t.where.title}</h3>
+        <p>{t.where.done.replace('{source}', result.dataSource.name)}</p>
+        <h4>{t.where.seenTitle.replace('{source}', result.dataSource.name)}</h4>
+        <ul>
+          {t.where.seen.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+        <p>{t.where.risk}</p>
+        <h4>{t.where.notSeenTitle}</h4>
+        <ul>
+          {t.where.notSeen.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ul>
+        <h4>{t.where.protectTitle}</h4>
+        <ol>
+          {t.where.protect.map((x) => (
+            <li key={x}>{x}</li>
+          ))}
+        </ol>
+      </section>
+
       <section>
         <h3>{t.result.limitationsTitle}</h3>
         <ul>

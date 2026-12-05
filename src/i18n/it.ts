@@ -161,6 +161,29 @@ export const it: Dict = {
       actions: ["Per i nuovi pagamenti usa un indirizzo nuovo del tuo wallet."],
     },
   },
+  where: {
+    title: "Dove è stata fatta l'analisi e la tua privacy",
+    done: "L'analisi è stata calcolata sul tuo dispositivo, dentro il tuo browser. I dati della blockchain sono stati richiesti a: {source}.",
+    seenTitle: 'Cosa ha potuto vedere {source}',
+    seen: [
+      'Il tuo indirizzo IP (la tua connessione a internet), come qualsiasi sito che visiti.',
+      "Quale indirizzo hai chiesto (sotto forma di hash del suo script, che equivale all'indirizzo).",
+      'Giorno e ora della richiesta.',
+    ],
+    risk: "Con queste informazioni quel servizio potrebbe collegare l'indirizzo alla tua connessione, e quindi supporre che l'indirizzo sia tuo o ti interessi. Non sappiamo se e per quanto tempo conserva questi dati: vale la sua informativa sulla privacy.",
+    notSeenTitle: 'Cosa non ha ricevuto nessuno',
+    notSeen: [
+      'BTC Quantum Check in questa versione non ha un proprio server: non riceviamo e non salviamo nulla.',
+      "Nessuna seed phrase o chiave privata: l'app non le chiede mai.",
+      'Il risultato e i report PDF/JSON restano sul tuo dispositivo.',
+    ],
+    protectTitle: 'Come ridurre questa esposizione',
+    protect: [
+      'Usa una VPN o il browser Tor, così il servizio vede un indirizzo IP diverso dal tuo.',
+      'Non controllare tutti i tuoi indirizzi uno dopo l\'altro dalla stessa connessione: il servizio potrebbe collegarli tra loro.',
+      'In arrivo: potrai collegare un tuo nodo Bitcoin, oppure usare il nodo del progetto, così nessun terzo vedrà le tue richieste.',
+    ],
+  },
   summary: {
     PERSISTENT_EXPOSURE_DETECTED: 'Esposizione persistente rilevata',
     TEMPORARY_EXPOSURE_OBSERVED: 'Esposizione temporanea osservata',

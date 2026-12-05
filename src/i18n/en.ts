@@ -163,6 +163,29 @@ export const en = {
       actions: ['For new payments, use a fresh address from your wallet.'],
     },
   } satisfies Record<ExplainKey, { found: string; risk: string; actions: string[] }>,
+  where: {
+    title: 'Where the analysis was done, and your privacy',
+    done: 'The analysis was calculated on your device, inside your browser. The blockchain data was requested from: {source}.',
+    seenTitle: 'What {source} was able to see',
+    seen: [
+      'Your IP address (your internet connection), like any website you visit.',
+      'Which address you asked about (in the form of a hash of its script, which is equivalent to the address).',
+      'Day and time of the request.',
+    ],
+    risk: 'With this information that service could link the address to your connection, and so guess that the address is yours or interests you. We do not know whether or for how long it keeps this data: its own privacy policy applies.',
+    notSeenTitle: 'What nobody received',
+    notSeen: [
+      'BTC Quantum Check has no server of its own in this version: we receive nothing and store nothing.',
+      'No seed phrase or private key: the app never asks for them.',
+      'The result and the PDF/JSON reports stay on your device.',
+    ],
+    protectTitle: 'How to reduce this exposure',
+    protect: [
+      'Use a VPN or the Tor Browser, so the service sees a different IP address and not yours.',
+      'Do not check all your addresses one after another from the same connection: the service could link them to each other.',
+      'Coming next: you will be able to connect your own Bitcoin node, or use the project\'s node, so that no third party sees your requests.',
+    ],
+  },
   summary: {
     PERSISTENT_EXPOSURE_DETECTED: 'Persistent exposure detected',
     TEMPORARY_EXPOSURE_OBSERVED: 'Temporary exposure observed',

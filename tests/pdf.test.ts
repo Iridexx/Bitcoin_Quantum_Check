@@ -32,6 +32,8 @@ describe('PDF report', () => {
     expect(raw).toContain(HAL);
     expect(raw).toContain(TXS[1]); // spend that revealed the key
     expect(raw).toContain(r.rulesVersion);
+    expect(raw).toContain(r.dataSource.name); // where the data came from + privacy section
+    expect(raw).toContain(lang === 'it' ? 'Tor' : 'Tor');
     expect(doc.getNumberOfPages()).toBeGreaterThanOrEqual(1);
   });
 

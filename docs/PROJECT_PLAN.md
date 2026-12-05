@@ -83,6 +83,7 @@ Ogni release: branch dedicato, PR con test, aggiornamento di `CLASSIFICATION_MAT
 - Motore: P2PK, P2PKH, P2SH (anche P2SH-P2WPKH/P2WSH), P2WPKH, P2WSH, P2TR (key/script path), multisig nudo, P2A, versioni SegWit sconosciute, non standard.
 - UI IT/EN, evidenze per UTXO con link explorer, limiti, raccomandazioni, guida breve, metodologia, privacy, donazioni da config.
 - **Spiegazione per l'utente** in ogni risultato (pagina e PDF): cosa abbiamo trovato, qual è il rischio, cosa puoi fare, specifica per ogni caso (riuso indirizzo, Taproot, P2PK, multi-firma, solo hash, script nascosto, mempool, indirizzo vuoto). Mai verdetti assoluti, mai consulenza finanziaria.
+- **Riquadro "Dove è stata fatta l'analisi e la tua privacy"** in ogni risultato (pagina e PDF): quale servizio ha fornito i dati, cosa ha potuto vedere (IP, indirizzo richiesto, ora), cosa non ha ricevuto nessuno, come proteggersi (VPN/Tor, non controllare più indirizzi di fila, nodo proprio in arrivo). Il testo usa il nome della sorgente realmente usata, quindi resta corretto con "usa il mio server" e con il nodo del progetto (testi dedicati da aggiungere in 0.2 e 0.3).
 - **Report PDF e JSON** generati nel browser (PDF con jsPDF 4, caricato solo al clic; stessi contenuti del JSON, nome file senza indirizzo).
 - **Criteri di accettazione:** 53 test verdi; fixture reali verificate per txid; build statica; nessun `console.*`/analytics nel codice; PDF IT/EN contenente riepilogo, indirizzo, txid di prova e versione regole.
 
