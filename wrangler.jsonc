@@ -1,0 +1,9 @@
+// Cloudflare Workers (static assets only, no server code).
+// The name must match the project name in the Cloudflare dashboard.
+{
+  "name": "bitcoin-quantum-check",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist"
+  }
+}
